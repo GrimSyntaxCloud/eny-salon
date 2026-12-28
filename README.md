@@ -78,12 +78,17 @@ The integration suite uses disposable MongoDB. It covers server rendering, heade
 
 ## Azure deployment
 
-- Azure Static Web Apps **Free**, included managed Node.js 22 Functions.
-- MongoDB driver is pinned to 6.21.0 for the existing Cosmos MongoDB 4.2 wire protocol. Dependabot keeps compatible updates visible and excludes driver 7+ until a separately approved database upgrade.
+### Current hosting
+
+The live service now runs on Azure App Service Linux Free (F1), Node.js 22, with an existing shared free-tier Cosmos DB MongoDB 7.0 database. The operator-managed App Service startup wrapper and root-layout package are separate from the legacy Static Web Apps adapter/package. This source PR does not publish that wrapper or configure the cloud. Build on Linux with Node 22 and the locked production dependencies, preserve the verified hosted wrapper and its HTTPS/session behavior, and verify the public health route and application flow before updating live links. The existing SWA package remains a CI artifact; its deployment is manual-only and also requires explicit `LEGACY_SWA_DEPLOY_ENABLED=true`. Do not use it as an App Service ZIP. The scheduled cleanup workflow remains paused.
+
+
+- Legacy Static Web Apps package: managed Node.js 22 Functions (CI artifact only).
+- MongoDB driver is pinned to patched 7.10.0 after the approved Cosmos MongoDB 7.0 upgrade. Dependabot keeps compatible updates visible; future driver majors require compatibility review.
 - Existing Cosmos DB MongoDB API database `portfolio-demos`, collection **`eny_demo`**, sharing the existing database throughput. No dedicated collection throughput is required.
 - Server app settings: `MONGODB_URI` (least-privilege role restricted to this collection), `MONGODB_DATABASE=portfolio-demos`, random `SESSION_SECRET`.
 - Indexes: `{kind:1,expiresAt:1}`, `{kind:1,workspaceId:1,generation:1}`, `{isDemo:1,expiresAt:1}`, plus `_id`.
-- CI checks and packaging are automatic. Deployment requires repository variable `AZURE_DEPLOY_ENABLED=true` and the `azure` environment secret `AZURE_STATIC_WEB_APPS_API_TOKEN`.
+- CI checks and packaging are automatic. Legacy SWA deployment is manual-only with a separate opt-in; a main merge does not publish the App Service package.
 - Hourly retention requires variable `DEMO_CLEANUP_ENABLED=true` and environment secret `DEMO_CLEANUP_MONGODB_URI`, scoped to `eny_demo`.
 - `DEMO_MAINTENANCE=true` temporarily stops the API and cleanup for a verified maintenance/backup window.
 

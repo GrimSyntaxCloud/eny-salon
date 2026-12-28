@@ -6,9 +6,9 @@ updates:
       interval: weekly
     open-pull-requests-limit: 3
     ignore:
-      # Existing Cosmos MongoDB 4.2 supports wire protocol 8; driver 7 requires 9.
+      # Review future MongoDB driver majors against the deployed Cosmos MongoDB 7.0 protocol.
       - dependency-name: mongodb
-        versions: [">=7.0.0"]
+        versions: [">=8.0.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
